@@ -18,6 +18,7 @@
     - Patch bump (1.0.0 -> 1.0.1) for fix:, chore:, refactor:, or configuration edits.
 - Skip if already bumped in unpushed commits: Before bumping, check whether `VERSION` has already been modified in unpushed local commits (`git diff @{u}..HEAD -- VERSION`). If `VERSION` already differs from upstream, skip bumping again (unless a subsequent unpushed `feat:` requires upgrading an earlier unpushed patch bump to a minor bump).
 - SemVer Tag Only: The VERSION file strictly sets the container image tag and is decoupled from git tags.
+- Base-image/OS security rebuilds (with no code or Dockerfile changes) use `<VERSION>-rN` rebuild tags via `scripts/auto-remediate-images.sh` without modifying `VERSION`.
 - Stage and commit the updated VERSION file (when bumped) together with your code changes.
 
 ## Vulnerability Patching
