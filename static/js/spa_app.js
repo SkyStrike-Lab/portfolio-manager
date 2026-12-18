@@ -531,7 +531,10 @@ const { createApp } = Vue;
                         total_sgd: 0,
                         paid_sgd: 0,
                         pending_sgd: 0,
-                        currencies: []
+                        paid_pct: 0,
+                        pending_pct: 0,
+                        currencies: [],
+                        stocks: []
                     };
                 }
                 const year = this.calYear;
@@ -543,11 +546,15 @@ const { createApp } = Vue;
                 let paidSgd = 0;
                 let pendingSgd = 0;
                 const byCurrency = {};
+                const byStock = {};
 
                 monthlyItems.forEach(item => {
                     const c = item.currency || 'USD';
+                    const ticker = item.ticker || '-';
                     const isPaid = (item.status || '').toLowerCase() === 'paid';
+                    const grossForeign = Number(item.gross_amount !== undefined && item.gross_amount !== null ? item.gross_amount : (item.net_amount_foreign || 0));
                     const netForeign = Number(item.net_amount_foreign || 0);
+                    const taxForeign = Math.max(0, grossForeign - netForeign);
                     const netSgd = Number(item.net_amount_sgd || 0);
 
                     totalSgd += netSgd;
@@ -560,6 +567,8 @@ const { createApp } = Vue;
                     if (!byCurrency[c]) {
                         byCurrency[c] = {
                             currency: c,
+                            gross_foreign: 0,
+                            tax_foreign: 0,
                             total_foreign: 0,
                             total_sgd: 0,
                             paid_foreign: 0,
@@ -572,6 +581,8 @@ const { createApp } = Vue;
                     }
 
                     const cData = byCurrency[c];
+                    cData.gross_foreign += grossForeign;
+                    cData.tax_foreign += taxForeign;
                     cData.total_foreign += netForeign;
                     cData.total_sgd += netSgd;
                     cData.items_count += 1;
@@ -583,6 +594,25 @@ const { createApp } = Vue;
                         cData.pending_foreign += netForeign;
                         cData.pending_sgd += netSgd;
                     }
+
+                    const stockKey = `${ticker}__${c}`;
+                    if (!byStock[stockKey]) {
+                        byStock[stockKey] = {
+                            ticker: ticker,
+                            currency: c,
+                            items_count: 0,
+                            gross_foreign: 0,
+                            tax_foreign: 0,
+                            net_foreign: 0,
+                            net_sgd: 0
+                        };
+                    }
+                    const sData = byStock[stockKey];
+                    sData.items_count += 1;
+                    sData.gross_foreign += grossForeign;
+                    sData.tax_foreign += taxForeign;
+                    sData.net_foreign += netForeign;
+                    sData.net_sgd += netSgd;
                 });
 
                 const currenciesList = Object.values(byCurrency).map(cData => {
@@ -595,13 +625,16 @@ const { createApp } = Vue;
                     };
                 }).sort((a, b) => b.total_sgd - a.total_sgd);
 
+                const stocksList = Object.values(byStock).sort((a, b) => b.net_sgd - a.net_sgd);
+
                 return {
                     total_sgd: totalSgd,
                     paid_sgd: paidSgd,
                     pending_sgd: pendingSgd,
                     paid_pct: totalSgd > 0 ? (paidSgd / totalSgd * 100) : 0,
                     pending_pct: totalSgd > 0 ? (pendingSgd / totalSgd * 100) : 0,
-                    currencies: currenciesList
+                    currencies: currenciesList,
+                    stocks: stocksList
                 };
             },
             filteredCalList() {

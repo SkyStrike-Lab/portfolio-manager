@@ -4717,10 +4717,39 @@ body.mask-values .sensitive-value::after {
    Monthly Dividend Currency & Status Breakdown Modal
    ========================================================= */
 .cal-currency-modal-box {
-    width: 760px;
+    width: 780px;
     max-width: 95vw;
     max-height: 88vh;
     overflow-y: auto;
+}
+
+.cal-compact-table-wrap {
+    margin-bottom: 1rem;
+    border: 1px solid var(--card-border);
+    border-radius: 0.5rem;
+    overflow-x: auto;
+}
+
+.cal-stock-table-scroll {
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.cal-compact-table th,
+.cal-compact-table td {
+    padding: 0.5rem 0.7rem;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.cal-compact-sub {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-left: 4px;
+}
+
+.cal-stock-section-title {
+    margin-top: 1.15rem;
 }
 
 .cal-currency-modal-subtitle {

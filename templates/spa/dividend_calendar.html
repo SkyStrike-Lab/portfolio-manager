@@ -234,55 +234,66 @@
                     </div>
                 </div>
 
-                <!-- Currency Cards Section -->
+                <!-- Breakdown By Currency (Compact Table) -->
                 <div class="cal-currency-section-title">Breakdown By Currency</div>
-                <div class="cal-currency-list">
-                    <div v-for="c in calMonthlyCurrencyBreakdown.currencies" :key="c.currency" class="cal-currency-card">
-                        <div class="cal-currency-card-header">
-                            <div class="spa-flex-center-gap-8">
-                                <span class="cal-currency-pill">{{ c.currency }}</span>
-                                <span class="cal-currency-items-count">{{ c.items_count }} payout{{ c.items_count > 1 ? 's' : '' }}</span>
-                            </div>
-                            <div class="cal-currency-share-badge">
-                                {{ c.pct_share.toFixed(1) }}% of Month
-                            </div>
-                        </div>
+                <div v-if="calMonthlyCurrencyBreakdown.currencies.length > 0" class="table-wrapper cal-compact-table-wrap">
+                    <table class="summary-table cal-compact-table">
+                        <thead>
+                            <tr>
+                                <th>Currency</th>
+                                <th class="align-right">Payouts</th>
+                                <th class="align-right">Gross</th>
+                                <th class="align-right">Tax</th>
+                                <th class="align-right">Net</th>
+                                <th class="align-right">Net (SGD)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="c in calMonthlyCurrencyBreakdown.currencies" :key="c.currency">
+                                <td>
+                                    <span class="cal-currency-pill">{{ c.currency }}</span>
+                                    <span class="cal-compact-sub" v-if="c.currency !== 'SGD'">({{ c.pct_share.toFixed(1) }}%)</span>
+                                </td>
+                                <td class="align-right">{{ c.items_count }}</td>
+                                <td class="sensitive-value align-right">{{ formatCommas(c.gross_foreign) }}</td>
+                                <td class="sensitive-value align-right text-loss">{{ formatCommas(c.tax_foreign) }}</td>
+                                <td class="sensitive-value align-right">{{ formatCommas(c.total_foreign) }}</td>
+                                <td class="sensitive-value align-right text-gain spa-weight-600">+SG$ {{ formatCommas(c.total_sgd) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div v-else class="spa-table-empty cal-currency-empty-span">
+                    No dividend payouts found for {{ calMonths[calMonth] }} {{ calYear }}.
+                </div>
 
-                        <div class="cal-currency-totals-row">
-                            <div class="cal-currency-foreign-total">
-                                ${{ formatCommas(c.total_foreign) }} <span class="cal-sub-curr">{{ c.currency }}</span>
-                            </div>
-                            <div class="cal-currency-arrow">➔</div>
-                            <div class="cal-currency-sgd-total">
-                                +SG$ {{ formatCommas(c.total_sgd) }}
-                            </div>
-                        </div>
-                        <div v-if="c.currency !== 'SGD'" class="cal-currency-fx-rate">
-                            Effective FX Rate: 1 {{ c.currency }} ≈ {{ c.effective_rate.toFixed(4) }} SGD
-                        </div>
-
-                        <!-- Status Breakdown Sub-grid -->
-                        <div class="cal-currency-status-grid">
-                            <div class="cal-currency-status-col paid-col">
-                                <div class="cal-status-col-title">
-                                    <span class="status-indicator-dot paid"></span> Paid
-                                </div>
-                                <div class="cal-status-col-foreign">${{ formatCommas(c.paid_foreign) }} {{ c.currency }}</div>
-                                <div class="cal-status-col-sgd">SG$ {{ formatCommas(c.paid_sgd) }}</div>
-                            </div>
-                            <div class="cal-currency-status-col pending-col">
-                                <div class="cal-status-col-title">
-                                    <span class="status-indicator-dot pending"></span> Pending / Upcoming
-                                </div>
-                                <div class="cal-status-col-foreign">${{ formatCommas(c.pending_foreign) }} {{ c.currency }}</div>
-                                <div class="cal-status-col-sgd">SG$ {{ formatCommas(c.pending_sgd) }}</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div v-if="calMonthlyCurrencyBreakdown.currencies.length === 0" class="spa-table-empty cal-currency-empty-span">
-                        No dividend payouts found for {{ calMonths[calMonth] }} {{ calYear }}.
-                    </div>
+                <!-- Breakdown By Stock (Compact Table) -->
+                <div v-if="calMonthlyCurrencyBreakdown.stocks.length > 0" class="cal-currency-section-title cal-stock-section-title">Breakdown By Stock</div>
+                <div v-if="calMonthlyCurrencyBreakdown.stocks.length > 0" class="table-wrapper cal-compact-table-wrap cal-stock-table-scroll">
+                    <table class="summary-table cal-compact-table">
+                        <thead>
+                            <tr>
+                                <th>Ticker</th>
+                                <th>Curr</th>
+                                <th class="align-right">Payouts</th>
+                                <th class="align-right">Gross</th>
+                                <th class="align-right">Tax</th>
+                                <th class="align-right">Net</th>
+                                <th class="align-right">Net (SGD)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="s in calMonthlyCurrencyBreakdown.stocks" :key="s.ticker + '-' + s.currency">
+                                <td class="spa-weight-600">{{ s.ticker }}</td>
+                                <td><span class="cal-currency-pill">{{ s.currency }}</span></td>
+                                <td class="align-right">{{ s.items_count }}</td>
+                                <td class="sensitive-value align-right">{{ formatCommas(s.gross_foreign) }}</td>
+                                <td class="sensitive-value align-right text-loss">{{ formatCommas(s.tax_foreign) }}</td>
+                                <td class="sensitive-value align-right">{{ formatCommas(s.net_foreign) }}</td>
+                                <td class="sensitive-value align-right text-gain spa-weight-600">+SG$ {{ formatCommas(s.net_sgd) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
 
                 <div class="cal-div-modal-footer spa-modal-footer spa-mt-20">
