@@ -153,6 +153,11 @@
                         <span class="stat-value" :class="getValClass(summary.total_capital_gains_sgd)" v-text="formatCommas(summary.total_capital_gains_sgd) + ' SGD'"></span>
                         <span class="stat-subvalue" :class="getValClass(summary.total_capital_gains_pct)" v-text="'(' + formatPct(summary.total_capital_gains_pct, true) + ')'"></span>
                     </div>
+                    <div class="stat-item">
+                        <span class="stat-label tooltip-trigger" :data-tooltip="'Lifetime net dividends received (Gross: ' + formatCommas(summary.total_dividends_gross_sgd) + ' SGD, Tax: ' + formatCommas(summary.total_dividends_tax_sgd) + ' SGD)'">Dividends Received (Net)</span>
+                        <span class="stat-value sensitive-value" :class="getValClass(summary.total_dividends_net_sgd)" v-text="formatCommas(summary.total_dividends_net_sgd) + ' SGD'"></span>
+                        <span class="stat-subvalue" :class="getValClass(summary.total_dividends_net_sgd)" v-text="'(' + formatPct(summary.total_invested_active_sgd > 0 ? (summary.total_dividends_net_sgd / summary.total_invested_active_sgd * 100) : 0, true) + ')'"></span>
+                    </div>
                 </div>
                 <div class="stat-group">
                     <h4>Outcome</h4>
