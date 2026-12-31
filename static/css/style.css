@@ -1839,7 +1839,7 @@ table.summary-table th:first-child {
     font-size: 0.78rem;
     font-weight: 500;
     line-height: 1.4;
-    white-space: normal;
+    white-space: pre-line;
     max-width: 250px;
     width: max-content;
     text-align: center;
